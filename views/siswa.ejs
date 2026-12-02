@@ -1,0 +1,131 @@
+<%- include('partials/head', { title }) %>
+
+<div class="grid lg:grid-cols-3 gap-6">
+
+  <!-- FORM -->
+  <section class="lg:col-span-2 glass p-6 sm:p-8">
+    <h1 class="text-2xl font-bold tracking-tight">Halo, <%= user.nama %> 👋</h1>
+    <p class="text-zinc-400 mt-1 text-sm">
+      Ceritamu membantu sekolah memberi dukungan yang tepat. Tidak ada jawaban benar atau salah,
+      dan kamu boleh melewati apa pun yang belum ingin kamu bagikan.
+    </p>
+
+    <!-- enctype WAJIB agar file ikut terkirim -->
+    <form method="post" action="/siswa/dashboard" enctype="multipart/form-data" class="mt-6 space-y-5">
+      <label class="glass-soft flex items-center gap-3 p-4 cursor-pointer">
+        <input type="checkbox" id="skip" name="tidak_ingin_menjawab" value="1" class="h-5 w-5 accent-zinc-300"
+               <%= d.tidak_ingin_menjawab ? 'checked' : '' %>>
+        <span class="text-sm">Aku belum ingin menjawab saat ini <span class="text-zinc-500">(tidak apa-apa, kapan pun kamu siap bisa kembali)</span></span>
+      </label>
+
+      <fieldset id="fields" class="space-y-5">
+        <div>
+          <label class="label" for="alamat">Alamat tempat tinggal saat ini</label>
+          <textarea class="input" id="alamat" name="alamat" rows="2" maxlength="500"><%= d.alamat || '' %></textarea>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-5">
+          <div>
+            <label class="label" for="status_tinggal">Kamu tinggal bersama siapa?</label>
+            <select class="input" id="status_tinggal" name="status_tinggal">
+              <option value="">Pilih…</option>
+              <% opt.STATUS_TINGGAL.forEach(o => { %>
+                <option <%= d.status_tinggal === o ? 'selected' : '' %>><%= o %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div>
+            <label class="label" for="kondisi_hunian">Bagaimana kondisi tempat tinggalmu?</label>
+            <select class="input" id="kondisi_hunian" name="kondisi_hunian">
+              <option value="">Pilih…</option>
+              <% opt.KONDISI_HUNIAN.forEach(o => { %>
+                <option <%= d.kondisi_hunian === o ? 'selected' : '' %>><%= o %></option>
+              <% }) %>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="label" for="kondisi_keluarga">Gambaran kondisi keluarga</label>
+          <select class="input" id="kondisi_keluarga" name="kondisi_keluarga">
+            <option value="">Pilih…</option>
+            <% opt.KONDISI_KELUARGA.forEach(o => { %>
+              <option <%= d.kondisi_keluarga === o ? 'selected' : '' %>><%= o %></option>
+            <% }) %>
+          </select>
+        </div>
+
+        <div>
+          <label class="label" for="kendala">Ada kendala yang ingin kamu ceritakan? <span class="text-zinc-500 font-normal">(boleh dikosongkan)</span></label>
+          <textarea class="input" id="kendala" name="kendala" rows="4" maxlength="1500"
+                    placeholder="Misalnya: kesulitan transportasi, perlengkapan belajar, atau hal lain…"><%= d.kendala || '' %></textarea>
+        </div>
+
+        <!-- FOTO PENDUKUNG -->
+        <div>
+          <label class="label" for="foto">Foto pendukung <span class="text-zinc-500 font-normal">(boleh dikosongkan)</span></label>
+          <p class="text-xs text-zinc-500 mb-2">
+            Misalnya foto kondisi tempat tinggal atau perlengkapan belajar. Sebaiknya tanpa wajah orang.
+            Format JPG, PNG, atau WebP, maksimal 2 MB.
+          </p>
+
+          <% if (d.foto) { %>
+            <img src="/foto/<%= d.id %>" alt="Foto yang sudah kamu unggah"
+                 class="mb-3 max-h-56 rounded-2xl border border-white/10 object-cover">
+            <label class="flex items-center gap-2 text-sm text-zinc-300 mb-3 cursor-pointer">
+              <input type="checkbox" name="hapus_foto" value="1" class="h-4 w-4 accent-zinc-300"> Hapus foto ini
+            </label>
+          <% } %>
+
+          <input class="input" type="file" id="foto" name="foto" accept="image/jpeg,image/png,image/webp">
+          <img id="fotoPreview" alt="Pratinjau foto" class="hidden mt-3 max-h-56 rounded-2xl border border-white/10 object-cover">
+          <p id="fotoError" class="hidden mt-2 text-xs text-zinc-300"></p>
+        </div>
+      </fieldset>
+
+      <button class="btn">Simpan</button>
+    </form>
+  </section>
+
+  <!-- STATUS -->
+  <aside class="glass p-6 h-fit">
+    <h2 class="font-semibold text-lg">Status pengajuanmu</h2>
+    <% if (d.status) { const s = STATUS[d.status]; %>
+      <span class="inline-block mt-3 rounded-full px-3 py-1 text-sm font-medium <%= s.cls %>"><%= s.label %></span>
+      <p class="text-xs text-zinc-500 mt-2">Diperbarui: <%= new Date(d.updated_at).toLocaleString('id-ID') %></p>
+
+      <h3 class="font-medium mt-5 mb-1 text-sm text-zinc-300">Pesan dari petugas</h3>
+      <div class="glass-soft p-4 text-sm whitespace-pre-line text-zinc-200">
+        <%= d.pesan_siswa || 'Belum ada pesan. Petugas akan menulis di sini setelah menindaklanjuti.' %>
+      </div>
+    <% } else { %>
+      <p class="text-sm text-zinc-400 mt-3">Kamu belum mengisi data. Silakan isi formulir di samping saat sudah siap.</p>
+    <% } %>
+  </aside>
+</div>
+
+<script>
+  // Mematikan seluruh isian saat "belum ingin menjawab" dicentang
+  const skip = document.getElementById('skip');
+  const fields = document.getElementById('fields');
+  const sync = () => { fields.disabled = skip.checked; fields.classList.toggle('opacity-50', skip.checked); };
+  skip.addEventListener('change', sync); sync();
+
+  // Pratinjau foto dan pemeriksaan awal di browser (server tetap memeriksa ulang)
+  const foto = document.getElementById('foto');
+  const prev = document.getElementById('fotoPreview');
+  const err = document.getElementById('fotoError');
+  foto.addEventListener('change', () => {
+    err.classList.add('hidden');
+    prev.classList.add('hidden');
+    const f = foto.files[0];
+    if (!f) return;
+    const tolak = (t) => { err.textContent = t; err.classList.remove('hidden'); foto.value = ''; };
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(f.type)) return tolak('Format harus JPG, PNG, atau WebP.');
+    if (f.size > 2 * 1024 * 1024) return tolak('Ukuran foto maksimal 2 MB.');
+    prev.src = URL.createObjectURL(f);
+    prev.classList.remove('hidden');
+  });
+</script>
+
+<%- include('partials/foot') %>

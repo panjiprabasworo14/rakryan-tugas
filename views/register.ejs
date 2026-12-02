@@ -1,0 +1,95 @@
+<%- include('partials/head', { title }) %>
+
+<div class="min-h-[80vh] flex items-center justify-center">
+  <div class="glass w-full max-w-lg p-8 sm:p-9">
+
+    <div class="flex flex-col items-center text-center">
+      <div class="h-16 w-16 rounded-2xl grid place-items-center text-3xl"
+           style="background:linear-gradient(145deg,rgba(255,255,255,.18),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.4)">🌱</div>
+      <h1 class="mt-4 text-2xl font-bold tracking-tight">Buat akun siswa</h1>
+      <p class="text-sm text-zinc-400 mt-1">Cukup sekali. Setelah itu kamu bisa masuk kapan saja.</p>
+    </div>
+
+    <% if (error) { %>
+      <div class="glass-soft mt-5 border-dashed text-zinc-300 text-sm px-4 py-2.5">! <%= error %></div>
+    <% } %>
+
+    <form id="regForm" method="post" action="/register" class="mt-6 space-y-4">
+
+      <% if (perluKode) { %>
+        <div>
+          <label class="label" for="kode">Kode pendaftaran</label>
+          <input class="input" id="kode" name="kode" placeholder="Kode dari petugas sekolah" required autocomplete="off">
+        </div>
+      <% } %>
+
+      <div>
+        <label class="label" for="nama">Nama lengkap</label>
+        <input class="input" id="nama" name="nama" maxlength="100" value="<%= v.nama || '' %>" required>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label class="label" for="kelas">Kelas</label>
+          <input class="input" id="kelas" name="kelas" maxlength="20" placeholder="Contoh: X-A" value="<%= v.kelas || '' %>" required>
+        </div>
+        <div>
+          <label class="label" for="username">Username</label>
+          <input class="input" id="username" name="username" maxlength="30" placeholder="huruf kecil, angka" value="<%= v.username || '' %>" required autocomplete="username">
+        </div>
+      </div>
+
+      <div>
+        <label class="label" for="password">Kata sandi</label>
+        <div class="relative">
+          <input class="input !pr-20" id="password" name="password" type="password" minlength="8" maxlength="72" required autocomplete="new-password">
+          <button type="button" id="togglePw" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-zinc-400 hover:text-zinc-100 transition">Lihat</button>
+        </div>
+        <p class="text-xs text-zinc-500 mt-1">Minimal 8 karakter.</p>
+      </div>
+
+      <div>
+        <label class="label" for="konfirmasi">Ulangi kata sandi</label>
+        <input class="input" id="konfirmasi" name="konfirmasi" type="password" minlength="8" maxlength="72" required autocomplete="new-password">
+        <p id="pwInfo" class="hidden text-xs text-zinc-300 mt-1"></p>
+      </div>
+
+      <button id="submitBtn" class="btn w-full !py-3 mt-2">Daftar</button>
+    </form>
+
+    <p class="mt-6 text-center text-sm text-zinc-400">
+      Sudah punya akun? <a href="/login" class="text-zinc-100 underline decoration-dotted hover:decoration-solid">Masuk</a>
+    </p>
+  </div>
+</div>
+
+<script>
+  const pw = document.getElementById('password');
+  const cf = document.getElementById('konfirmasi');
+  const info = document.getElementById('pwInfo');
+
+  document.getElementById('togglePw').addEventListener('click', (e) => {
+    const show = pw.type === 'password';
+    pw.type = show ? 'text' : 'password';
+    cf.type = pw.type;
+    e.currentTarget.textContent = show ? 'Sembunyi' : 'Lihat';
+  });
+
+  // Pemeriksaan awal di browser (server tetap memeriksa ulang)
+  const cek = () => {
+    if (!cf.value) { info.classList.add('hidden'); return; }
+    info.classList.remove('hidden');
+    info.textContent = pw.value === cf.value ? '✓ Kata sandi sama' : '! Kata sandi belum sama';
+  };
+  pw.addEventListener('input', cek);
+  cf.addEventListener('input', cek);
+
+  document.getElementById('regForm').addEventListener('submit', (e) => {
+    if (pw.value !== cf.value) { e.preventDefault(); cek(); return; }
+    const btn = document.getElementById('submitBtn');
+    btn.textContent = 'Memproses…';
+    btn.style.opacity = '.7';
+  });
+</script>
+
+<%- include('partials/foot') %>

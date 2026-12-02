@@ -1,0 +1,182 @@
+<%- include('partials/head', { title }) %>
+
+<!-- STATISTIK + EKSPOR -->
+<div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+  <% [['Total', total, 'text-white'], ['Menunggu', stats.menunggu, 'text-zinc-400'],
+      ['Diproses', stats.diproses, 'text-zinc-200'], ['Selesai', stats.selesai, 'text-white']].forEach(([l, n, c]) => { %>
+    <div class="glass p-5 !rounded-2xl">
+      <p class="text-sm text-zinc-400"><%= l %></p>
+      <p class="text-3xl font-bold <%= c %>"><%= n %></p>
+    </div>
+  <% }) %>
+  <div class="glass !rounded-2xl p-5 col-span-2 lg:col-span-1 flex items-center justify-center">
+    <a href="/petugas/export" class="btn w-full">⬇ Ekspor CSV</a>
+  </div>
+</div>
+
+<div class="grid lg:grid-cols-5 gap-6 mt-6">
+
+  <!-- TABEL PENGAJUAN -->
+  <section class="lg:col-span-3 glass p-6">
+    <h2 class="font-semibold text-lg mb-4">Daftar pengajuan</h2>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-left text-zinc-500 border-b border-white/10">
+            <th class="py-2 pr-3">Nama</th><th class="pr-3">Kelas</th><th class="pr-3">Status</th><th class="pr-3">Diperbarui</th><th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (!list.length) { %>
+            <tr><td colspan="5" class="py-6 text-center text-zinc-500">Belum ada pengajuan.</td></tr>
+          <% } %>
+          <% list.forEach(r => { const s = STATUS[r.status]; %>
+            <tr class="border-b border-white/5 <%= sel && sel.id === r.id ? 'bg-white/10' : 'hover:bg-white/5' %>">
+              <td class="py-2.5 pr-3 font-medium"><%= r.nama %></td>
+              <td class="pr-3 text-zinc-400"><%= r.kelas || '-' %></td>
+              <td class="pr-3"><span class="rounded-full px-2.5 py-0.5 text-xs font-medium <%= s.cls %>"><%= s.label %></span></td>
+              <td class="pr-3 text-zinc-500"><%= new Date(r.updated_at).toLocaleDateString('id-ID') %></td>
+              <td><a class="btn-ghost" href="/petugas/dashboard?id=<%= r.id %>">Detail</a></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- DETAIL + FORM -->
+  <section class="lg:col-span-2 glass p-6">
+    <% if (!sel) { %>
+      <h2 class="font-semibold text-lg">Detail siswa</h2>
+      <p class="text-sm text-zinc-400 mt-2">Pilih "Detail" pada salah satu baris untuk melihat dan menindaklanjuti.</p>
+    <% } else { %>
+      <h2 class="font-semibold text-lg"><%= sel.nama %> <span class="text-zinc-500 font-normal">· <%= sel.kelas || '-' %></span></h2>
+
+      <!-- Tombol ekspor hasil formulir -->
+      <div class="mt-3 flex flex-wrap gap-2">
+        <a class="btn-ghost" href="/petugas/pengajuan/<%= sel.id %>/word">⬇ Word</a>
+        <button type="button" id="btnPng" class="btn-ghost" data-nama="<%= sel.nama %>">🖼 PNG</button>
+      </div>
+
+      <!-- Foto dari siswa -->
+      <% if (sel.foto) { %>
+        <a href="/foto/<%= sel.id %>" target="_blank" rel="noopener">
+          <img src="/foto/<%= sel.id %>" alt="Foto dari siswa"
+               class="mt-3 max-h-56 rounded-2xl border border-white/10 object-cover">
+        </a>
+      <% } %>
+
+      <% if (sel.tidak_ingin_menjawab) { %>
+        <p class="glass-soft mt-3 border-dashed text-zinc-300 text-sm px-4 py-2">Siswa memilih belum ingin menjawab. Hormati pilihan ini; pendekatan bisa dilakukan secara halus.</p>
+      <% } else { %>
+        <dl class="mt-3 space-y-2 text-sm">
+          <div><dt class="text-zinc-500">Alamat</dt><dd><%= sel.alamat || '—' %></dd></div>
+          <div><dt class="text-zinc-500">Status tinggal</dt><dd><%= sel.status_tinggal || '—' %></dd></div>
+          <div><dt class="text-zinc-500">Kondisi hunian</dt><dd><%= sel.kondisi_hunian || '—' %></dd></div>
+          <div><dt class="text-zinc-500">Kondisi keluarga</dt><dd><%= sel.kondisi_keluarga || '—' %></dd></div>
+          <div><dt class="text-zinc-500">Kendala</dt><dd class="whitespace-pre-line"><%= sel.kendala || '—' %></dd></div>
+        </dl>
+      <% } %>
+
+      <form method="post" action="/petugas/pengajuan/<%= sel.id %>" class="mt-5 space-y-4 border-t border-white/10 pt-4">
+        <div>
+          <label class="label">Status</label>
+          <select class="input" name="status">
+            <% STATUS_LIST.forEach(s => { %>
+              <option value="<%= s %>" <%= sel.status === s ? 'selected' : '' %>><%= STATUS[s].label %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div>
+          <label class="label">Pesan untuk siswa <span class="text-zinc-500 font-normal">(terlihat oleh siswa)</span></label>
+          <textarea class="input" name="pesan_siswa" rows="3" maxlength="1000"><%= sel.pesan_siswa || '' %></textarea>
+        </div>
+        <div>
+          <label class="label">Catatan internal <span class="text-zinc-300 font-semibold underline decoration-dotted">(TIDAK terlihat siswa)</span></label>
+          <textarea class="input" name="catatan_internal" rows="3" maxlength="2000"><%= sel.catatan_internal || '' %></textarea>
+        </div>
+        <button class="btn w-full">Simpan perubahan</button>
+      </form>
+
+      <!-- Lembar laporan untuk PNG (di luar layar, latar putih, TANPA catatan internal) -->
+      <% const lembar = sel.tidak_ingin_menjawab
+           ? [['Keterangan', 'Siswa memilih belum ingin menjawab.']]
+           : [['Alamat', sel.alamat], ['Status tinggal', sel.status_tinggal], ['Kondisi hunian', sel.kondisi_hunian],
+              ['Kondisi keluarga', sel.kondisi_keluarga], ['Kendala', sel.kendala]];
+         lembar.push(['Status pengajuan', STATUS[sel.status].label], ['Pesan untuk siswa', sel.pesan_siswa]); %>
+      <div style="position:fixed;left:-10000px;top:0;">
+        <div id="lembar" style="width:720px;background:#ffffff;color:#111111;font-family:Arial,Helvetica,sans-serif;padding:36px;">
+          <div style="font-size:12px;color:#666666;letter-spacing:1px;">PENDATAAN KONDISI DAN DUKUNGAN SISWA</div>
+          <div style="font-size:26px;font-weight:700;margin:8px 0 4px;"><%= sel.nama %></div>
+          <div style="font-size:14px;color:#555555;margin-bottom:22px;">Kelas <%= sel.kelas || '-' %> · Diperbarui <%= new Date(sel.updated_at).toLocaleString('id-ID') %></div>
+          <table style="width:100%;border-collapse:collapse;font-size:14px;">
+            <% lembar.forEach(([k, v]) => { %>
+              <tr>
+                <td style="width:32%;padding:10px 12px;border:1px solid #dddddd;background:#f4f4f5;font-weight:600;vertical-align:top;"><%= k %></td>
+                <td style="padding:10px 12px;border:1px solid #dddddd;vertical-align:top;white-space:pre-wrap;"><%= v || '-' %></td>
+              </tr>
+            <% }) %>
+          </table>
+          <% if (sel.foto) { %>
+            <div style="margin-top:18px;">
+              <div style="font-size:12px;color:#666666;margin-bottom:6px;">Foto pendukung</div>
+              <img id="fotoLembar" src="/foto/<%= sel.id %>" alt="Foto"
+                   style="max-width:100%;max-height:320px;border:1px solid #dddddd;border-radius:6px;">
+            </div>
+          <% } %>
+          <div style="margin-top:22px;font-size:11px;color:#888888;">Dokumen rahasia · Dicetak <%= new Date().toLocaleString('id-ID') %></div>
+        </div>
+      </div>
+
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+      <script>
+        document.getElementById('btnPng').addEventListener('click', async (ev) => {
+          const btn = ev.currentTarget;
+          const label = btn.textContent;
+          btn.textContent = 'Membuat…';
+          try {
+            // Tunggu foto selesai dimuat sebelum dipotret
+            const im = document.getElementById('fotoLembar');
+            if (im && !im.complete) await new Promise((r) => { im.onload = im.onerror = r; });
+
+            const canvas = await html2canvas(document.getElementById('lembar'), { scale: 2, backgroundColor: '#ffffff', useCORS: true });
+            const a = document.createElement('a');
+            const aman = (btn.dataset.nama || 'siswa').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '');
+            a.href = canvas.toDataURL('image/png');
+            a.download = 'hasil-formulir-' + aman + '.png';
+            a.click();
+          } catch (e) {
+            alert('Gagal membuat PNG. Pastikan koneksi internet aktif.');
+          }
+          btn.textContent = label;
+        });
+      </script>
+    <% } %>
+  </section>
+</div>
+
+<!-- AUDIT LOG -->
+<section class="glass p-6 mt-6">
+  <h2 class="font-semibold text-lg mb-4">Audit log aktivitas <span class="text-zinc-500 text-sm font-normal">(30 terakhir)</span></h2>
+  <div class="overflow-x-auto max-h-80 overflow-y-auto">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="text-left text-zinc-500 border-b border-white/10">
+          <th class="py-2 pr-3">Waktu</th><th class="pr-3">Pengguna</th><th class="pr-3">Aksi</th><th>Detail</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% logs.forEach(l => { %>
+          <tr class="border-b border-white/5">
+            <td class="py-2 pr-3 whitespace-nowrap text-zinc-500"><%= new Date(l.created_at).toLocaleString('id-ID') %></td>
+            <td class="pr-3"><%= l.nama %> <span class="text-xs text-zinc-500">(<%= l.role %>)</span></td>
+            <td class="pr-3 font-medium"><%= l.aksi %></td>
+            <td class="text-zinc-400"><%= l.detail || '' %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<%- include('partials/foot') %>

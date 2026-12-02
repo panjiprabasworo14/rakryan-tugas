@@ -1,0 +1,156 @@
+<%- include('partials/head', { title }) %>
+
+<style>
+  @keyframes float-a { 0%,100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-14px) rotate(-3deg); } }
+  @keyframes float-b { 0%,100% { transform: translateY(0) rotate(4deg); }  50% { transform: translateY(12px) rotate(4deg); } }
+  @keyframes rise    { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+  .float-a { animation: float-a 7s ease-in-out infinite; }
+  .float-b { animation: float-b 8s ease-in-out infinite; }
+  .rise    { animation: rise .7s ease both; }
+  .rise-2  { animation: rise .7s .12s ease both; }
+  .rise-3  { animation: rise .7s .24s ease both; }
+  .ring-glass {
+    background: linear-gradient(145deg, rgba(255,255,255,.18), rgba(255,255,255,.04));
+    border: 1px solid rgba(255,255,255,.22);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 10px 30px -10px rgba(0,0,0,.7);
+  }
+  @media (prefers-reduced-motion: reduce) { .float-a, .float-b, .rise, .rise-2, .rise-3 { animation: none; } }
+</style>
+
+<div class="min-h-[82vh] grid lg:grid-cols-2 gap-10 items-center">
+
+  <!-- ============ SISI KIRI: HERO ============ -->
+  <section class="relative order-2 lg:order-1">
+    <div class="rise">
+      <span class="glass-soft inline-flex items-center gap-2 px-3 py-1 text-xs text-zinc-300 !rounded-full">
+        <span class="h-1.5 w-1.5 rounded-full bg-zinc-100"></span> Ruang aman untuk bercerita
+      </span>
+
+      <h1 class="mt-5 text-4xl sm:text-5xl font-bold tracking-tight leading-[1.1]">
+        Setiap cerita<br>
+        <span class="bg-gradient-to-r from-white via-zinc-300 to-zinc-500 bg-clip-text text-transparent">layak didengar.</span>
+      </h1>
+      <p class="mt-4 max-w-md text-zinc-400 leading-relaxed">
+        Bagikan kondisimu dengan nyaman. Petugas sekolah hadir untuk mendukung, bukan menghakimi.
+        Kamu yang menentukan apa yang ingin diceritakan.
+      </p>
+    </div>
+
+    <!-- Kartu fitur -->
+    <div class="rise-2 mt-8 grid sm:grid-cols-3 gap-3 max-w-xl">
+      <div class="glass-soft p-4">
+        <div class="ring-glass h-9 w-9 rounded-xl grid place-items-center text-zinc-100">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+        </div>
+        <p class="mt-3 text-sm font-medium">Privasi terjaga</p>
+        <p class="text-xs text-zinc-500 mt-0.5">Hanya petugas berwenang yang bisa melihat.</p>
+      </div>
+      <div class="glass-soft p-4">
+        <div class="ring-glass h-9 w-9 rounded-xl grid place-items-center text-zinc-100">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
+        </div>
+        <p class="mt-3 text-sm font-medium">Tanpa penghakiman</p>
+        <p class="text-xs text-zinc-500 mt-0.5">Boleh melewati pertanyaan apa pun.</p>
+      </div>
+      <div class="glass-soft p-4">
+        <div class="ring-glass h-9 w-9 rounded-xl grid place-items-center text-zinc-100">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>
+        </div>
+        <p class="mt-3 text-sm font-medium">Dukungan tepat</p>
+        <p class="text-xs text-zinc-500 mt-0.5">Dapat kabar dan pesan langsung dari petugas.</p>
+      </div>
+    </div>
+
+    <!-- Kartu melayang (dekorasi, hanya di layar besar) -->
+    <div class="hidden xl:block pointer-events-none">
+      <div class="float-a glass !rounded-2xl absolute -right-6 -top-10 px-4 py-3 text-xs w-44">
+        <p class="text-zinc-500">Status pengajuan</p>
+        <span class="mt-1.5 inline-block rounded-full px-2.5 py-0.5 font-medium bg-white/15 text-zinc-100 border border-white/30">Diproses</span>
+      </div>
+      <div class="float-b glass !rounded-2xl absolute right-10 -bottom-16 px-4 py-3 text-xs w-52">
+        <p class="text-zinc-500">Pesan dari petugas</p>
+        <p class="mt-1 text-zinc-300">Terima kasih sudah berbagi 💬</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SISI KANAN: FORM LOGIN ============ -->
+  <section class="order-1 lg:order-2 flex justify-center lg:justify-end rise-2">
+    <div class="glass w-full max-w-md p-8 sm:p-9">
+
+      <div class="flex flex-col items-center text-center">
+        <div class="ring-glass h-16 w-16 rounded-2xl grid place-items-center text-3xl">🌱</div>
+        <h2 class="mt-4 text-2xl font-bold tracking-tight">Selamat datang kembali</h2>
+        <p class="text-sm text-zinc-400 mt-1">Masuk dengan akun sekolahmu</p>
+      </div>
+
+      <% if (error) { %>
+        <div class="glass-soft mt-5 border-dashed text-zinc-300 text-sm px-4 py-2.5">! <%= error %></div>
+      <% } %>
+
+      <form id="loginForm" method="post" action="/login" class="mt-6 space-y-4">
+        <div>
+          <label class="label" for="username">Username</label>
+          <div class="relative">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+            </span>
+            <input class="input !pl-10" id="username" name="username" placeholder="Masukkan username" required autofocus autocomplete="username">
+          </div>
+        </div>
+
+        <div>
+          <label class="label" for="password">Kata sandi</label>
+          <div class="relative">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+            </span>
+            <input class="input !pl-10 !pr-16" id="password" name="password" type="password" placeholder="Masukkan kata sandi" required autocomplete="current-password">
+            <button type="button" id="togglePw" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-zinc-400 hover:text-zinc-100 transition">Lihat</button>
+          </div>
+        </div>
+
+        <button id="submitBtn" class="btn w-full !py-3 mt-2">Masuk</button>
+      </form>
+
+       <p class="mt-5 text-center text-sm text-zinc-400">
+        Belum punya akun? <a href="/register" class="text-zinc-100 underline decoration-dotted hover:decoration-solid">Daftar</a>
+      </p>
+
+      <!-- Akun percobaan: HAPUS blok ini sebelum dipakai nyata -->
+      <div class="mt-6 pt-5 border-t border-white/10">
+        <p class="text-xs text-zinc-500 text-center mb-2">Akun percobaan (klik untuk mengisi otomatis)</p>
+        <div class="flex gap-2 justify-center flex-wrap">
+          <button type="button" class="btn-ghost !text-xs" data-u="siswa1" data-p="siswa123">Siswa</button>
+          <button type="button" class="btn-ghost !text-xs" data-u="petugas1" data-p="petugas123">Petugas</button>
+        </div>
+      </div>
+
+      <p class="mt-5 text-center text-xs text-zinc-600">Datamu dilindungi dan hanya dipakai untuk memberi dukungan.</p>
+    </div>
+  </section>
+</div>
+
+<script>
+  const pw = document.getElementById('password');
+  const toggle = document.getElementById('togglePw');
+  toggle.addEventListener('click', () => {
+    const show = pw.type === 'password';
+    pw.type = show ? 'text' : 'password';
+    toggle.textContent = show ? 'Sembunyi' : 'Lihat';
+  });
+
+  document.querySelectorAll('[data-u]').forEach((b) =>
+    b.addEventListener('click', () => {
+      document.getElementById('username').value = b.dataset.u;
+      pw.value = b.dataset.p;
+    }));
+
+  document.getElementById('loginForm').addEventListener('submit', () => {
+    const btn = document.getElementById('submitBtn');
+    btn.textContent = 'Memproses…';
+    btn.style.opacity = '.7';
+  });
+</script>
+
+<%- include('partials/foot') %>
